@@ -20,6 +20,15 @@ func NewCronScheduler() *CronScheduler {
 	}
 }
 
+func ValidateCronExpr(expr string) error {
+	if expr == "" {
+		return nil
+	}
+
+	_, err := cron.NewParser(cron.Second | cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow).Parse(expr)
+	return err
+}
+
 func (cs *CronScheduler) Start() {
 	cs.cron.Start()
 }

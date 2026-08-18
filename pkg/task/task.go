@@ -55,6 +55,10 @@ func NewTask(name, command, cronExpr string) *Task {
 	}
 }
 
+func (t *Task) ValidateSchedule() error {
+	return ValidateCronExpr(t.CronExpr)
+}
+
 func (t *Task) AddDependency(taskID string) {
 	t.DependsOn = append(t.DependsOn, taskID)
 	t.UpdatedAt = time.Now()

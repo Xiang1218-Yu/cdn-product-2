@@ -35,6 +35,11 @@ func (h *Handler) CreateTask(w http.ResponseWriter, r *http.Request) {
 	t.MaxRetries = req.MaxRetries
 	t.DependsOn = req.DependsOn
 
+	if err := t.ValidateSchedule(); err != nil {
+		h.writeError(w, http.StatusBadRequest, "invalid cron expression")
+		return
+	}
+
 	for k, v := range req.Params {
 		t.SetParam(k, v)
 	}
