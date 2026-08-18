@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"time"
 
@@ -27,6 +28,11 @@ func (h *Handler) CreateTask(w http.ResponseWriter, r *http.Request) {
 	var req CreateTaskRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		h.writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+
+	if err := task.ValidateCronExpr(req.CronExpr); err != nil {
+		h.writeError(w, http.StatusBadRequest, fmt.Sprintf("invalid cron_expr: %v", err))
 		return
 	}
 

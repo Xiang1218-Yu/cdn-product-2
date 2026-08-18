@@ -13,11 +13,20 @@ type CronScheduler struct {
 }
 
 func NewCronScheduler() *CronScheduler {
+	parser := newCronParser()
 	return &CronScheduler{
-		parser: cron.NewParser(cron.Second | cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow),
+		parser: parser,
 		jobs:   make(map[string]cron.EntryID),
-		cron:   cron.New(cron.WithParser(cron.NewParser(cron.Second | cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow))),
+		cron:   cron.New(cron.WithParser(parser)),
 	}
+}
+
+// newCronParser builds the second-precision parser shared by the scheduler
+// and the validator. Keeping a single definition means an expression that
+// validates is guaranteed to be schedulable by CronScheduler.ScheduleTask,
+// so the two can never drift apart.
+func newCronParser() cron.Parser {
+	return cron.NewParser(cron.Second | cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow)
 }
 
 func (cs *CronScheduler) Start() {
@@ -52,4 +61,16 @@ func (cs *CronScheduler) GetNextRunTime(cronExpr string) (time.Time, error) {
 	}
 
 	return schedule.Next(time.Now()), nil
+}
+
+// ValidateCronExpr reports whether expr is parseable with the same
+// second-precision parser used to schedule tasks. CronScheduler uses this
+// parser internally, so any expression accepted here is schedulable by
+// CronScheduler.ScheduleTask. Callers should validate at creation time so an
+// invalid expression is rejected before the task is persisted.
+func ValidateCronExpr(expr string) error {
+	if _, err := newCronParser().Parse(expr); err != nil {
+		return err
+	}
+	return nil
 }
