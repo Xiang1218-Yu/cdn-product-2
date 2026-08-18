@@ -29,6 +29,10 @@ func (d *DAG) AddTask(task *Task) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 
+	if err := task.ValidateDependencies(d.nodes); err != nil {
+		return err
+	}
+
 	d.nodes[task.ID] = task
 	if _, exists := d.edges[task.ID]; !exists {
 		d.edges[task.ID] = []string{}

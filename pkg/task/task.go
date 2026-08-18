@@ -1,6 +1,7 @@
 package task
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -53,6 +54,15 @@ func NewTask(name, command, cronExpr string) *Task {
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
 	}
+}
+
+func (t *Task) ValidateDependencies(existing map[string]*Task) error {
+	for _, dependencyID := range t.DependsOn {
+		if _, ok := existing[dependencyID]; !ok {
+			return fmt.Errorf("%w: %s", ErrDependencyNotMet, dependencyID)
+		}
+	}
+	return nil
 }
 
 func (t *Task) AddDependency(taskID string) {
